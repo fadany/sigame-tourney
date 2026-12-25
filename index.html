@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=delete,horizontal_rule,trophy" />
+<title>свояк турнир</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0c0c0c;
+    --panel: #1e1e1e;
+    --panel-hover: #2a2a2a;
+    --ink: #f2f2f2;
+    --muted: #888;
+    --dim: #666;
+    --line-strong: #444;
+    --err: #e05555;
+    --err-bg: #2a1414;
+    --gold-hi: #e2c25a;
+    --gold-lo: #b28a1c;
+    --silver-hi: #d4d4d4;
+    --silver-lo: #989898;
+    --bronze-hi: #dd9950;
+    --bronze-lo: #a9621f;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { max-width: 1000px; margin: 0 auto; background: var(--bg); color: var(--ink); font: 15px/1.4 Arial, "Segoe UI", system-ui, sans-serif; }
+  header { padding: 16px 30px 8px; }
+  footer { display: flex; gap: 8px; margin-top: 48px; padding: 0 30px 40px; }
+  main { padding: 4px 30px 10px; }
+  h2 { margin: 8px 0 14px; font-size: 26px; font-weight: 700; }
+  h2.gap { margin-top: 44px; }
+  h2.game-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  input { border: 1px solid var(--panel); background: var(--bg); color: var(--ink); font-family: inherit; }
+  input.name { width: 100%; height: 30px; padding: 0 8px; font-size: 15px; vertical-align: middle; }
+  input.score { width: 150px; height: 36px; padding: 0 8px; font-size: 24px; vertical-align: middle; }
+  input.score::placeholder { color: var(--dim); }
+  input.invalid { border-color: var(--err); background: var(--err-bg); }
+  .title { display: block; width: 100%; padding: 2px 8px; font-size: 28px; font-weight: 700; line-height: 1.25; text-align: center; outline: none; }
+  .title:hover, .title:focus { border-color: var(--line-strong); }
+  button, .btn { display: inline-block; height: 30px; padding: 0 12px; border: none; background: var(--panel); color: var(--ink); font: inherit; line-height: 30px; cursor: pointer; vertical-align: middle; white-space: nowrap; }
+  button:hover, .btn:hover { background: var(--panel-hover); }
+  button:disabled { background: var(--panel); color: var(--dim); cursor: default; }
+  table { border-collapse: collapse; margin: 0; }
+  th, td { border-bottom: 1px solid var(--panel); text-align: left; }
+  th { padding: 10px; font-weight: 700; }
+  td { padding: 10px 10px 20px; vertical-align: top; }
+  td.ic, th.ic { width: 30px; padding: 10px 4px; text-align: center; }
+  td.ic { padding-bottom: 20px; }
+  table.data, table.results, table.standings { width: 100%; }
+  table.data th:nth-child(2), table.data td:nth-child(2) { width: 50%; }
+  table.data th:nth-child(3), table.data td:nth-child(3) { width: 40%; }
+  table.results td:first-child { width: 34%; }
+  .muted { color: var(--muted); }
+  .pts { font-size: 32px; font-weight: 500; line-height: 1.15; }
+  .pts .muted { font-size: 15px; font-weight: 400; }
+  .curcol { background: var(--panel); }
+  .place1 { background: linear-gradient(135deg, var(--gold-hi), var(--gold-lo)); }
+  .place2 { background: linear-gradient(135deg, var(--silver-hi), var(--silver-lo)); }
+  .place3 { background: linear-gradient(135deg, var(--bronze-hi), var(--bronze-lo)); }
+  .medal { font-weight: 900; }
+  .ord { font-size: 14px; font-weight: 500; line-height: 1.6; vertical-align: top; }
+  .gnum, .wh { font-weight: 500; }
+  .sep { margin: 30px 0 6px; text-align: center; }
+  .pack-btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ext-add { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+  #add-player { margin-top: 10px; }
+  hr { margin: 34px 0 16px; border: none; border-top: 1px solid var(--panel); }
+  .nav { display: flex; justify-content: space-between; margin-top: 16px; }
+  .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; word-wrap: normal; direction: ltr; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; -webkit-font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; user-select: none; }
+  .trophy, .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; vertical-align: middle; }
+  .trophy { font-size: 22px; }
+  .trophy.off { color: var(--dim); }
+  .icon-btn { padding: 0; border: none; background: transparent; line-height: 1; }
+  .icon-btn:hover { background: var(--panel); }
+  .icon-btn .material-symbols-outlined { font-size: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <input id="title" class="title" type="text" aria-label="Название турнира">
+</header>
+<main id="app"></main>
+<footer>
+  <button type="button" id="export">Экспорт JSON</button>
+  <label class="btn" id="import-label">Импорт JSON<input type="file" id="import" accept=".json,application/json" hidden></label>
+  <button type="button" id="reset">Сбросить</button>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var SCALE = 10000;
+  var KEY = 'svoyak-tourney-v2';
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function fmt(n) { return Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 2 }); }
+  function cleanId(s) { return String(s || '').replace(/[^A-Za-z0-9_-]/g, ''); }
+
+  function parseNum(s) {
+    s = String(s).replace(/[\s\u00A0\u202F_]/g, '').replace(',', '.');
+    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+
+  function toPts(raw, max) {
+    return max > 0 ? Math.round(raw / max * SCALE) : 0;
+  }
+
+  // ---------------------------------------------------------------- состояние
+
+  function newPlayer() {
+    return { id: uid(), name: '', pack: null };
+  }
+
+  function defaultState() {
+    return { v: 2, name: 'свояк турнир нг ’27', players: [newPlayer(), newPlayer(), newPlayer()], external: [], results: {}, started: false, current: 0, final: false };
+  }
+
+  function normPack(p) {
+    if (!p || typeof p !== 'object') return null;
+    var max = Number(p.maxPoints);
+    if (!isFinite(max) || max <= 0) return null;
+    return {
+      fileName: String(p.fileName || ''),
+      packName: String(p.packName || ''),
+      maxPoints: max,
+      rounds: Number(p.rounds) || 0,
+      themes: Number(p.themes) || 0,
+      questions: Number(p.questions) || 0
+    };
+  }
+
+  function gamesList(st) {
+    st = st || state;
+    var games = [];
+    st.players.forEach(function (p) {
+      if (p.pack) games.push({ key: p.id, hostId: p.id, hostName: p.name, pack: p.pack, external: false });
+    });
+    st.external.forEach(function (e) {
+      games.push({ key: e.id, hostId: null, hostName: '', pack: e.pack, external: true });
+    });
+    return games;
+  }
+
+  function normalize(raw) {
+    var s = defaultState();
+    if (!raw || typeof raw !== 'object') return s;
+    s.players = [];
+    if (typeof raw.name === 'string' && raw.name) s.name = raw.name;
+    var used = {};
+    function uniq(id) {
+      var b = cleanId(id) || uid();
+      var v = b, i = 2;
+      while (used[v]) v = b + '_' + (i++);
+      used[v] = 1;
+      return v;
+    }
+    if (Array.isArray(raw.players)) raw.players.forEach(function (p) {
+      if (!p || typeof p !== 'object') return;
+      s.players.push({ id: uniq(p.id), name: String(p.name || ''), pack: normPack(p.pack) });
+    });
+    if (Array.isArray(raw.external)) raw.external.forEach(function (e) {
+      if (!e || typeof e !== 'object') return;
+      var pack = normPack(e.pack);
+      if (pack) s.external.push({ id: uniq(e.id), pack: pack });
+    });
+    var playerIds = {}, gameKeys = {};
+    s.players.forEach(function (p) { playerIds[p.id] = 1; if (p.pack) gameKeys[p.id] = 1; });
+    s.external.forEach(function (e) { gameKeys[e.id] = 1; });
+    if (raw.results && typeof raw.results === 'object') {
+      Object.keys(raw.results).forEach(function (k) {
+        var key = cleanId(k);
+        if (!gameKeys[key] || !raw.results[k] || typeof raw.results[k] !== 'object') return;
+        var res = {};
+        Object.keys(raw.results[k]).forEach(function (pid) {
+          var n = Number(raw.results[k][pid]);
+          if (playerIds[pid] && isFinite(n)) res[pid] = n;
+        });
+        if (Object.keys(res).length) s.results[key] = res;
+      });
+    }
+    var games = gamesList(s);
+    s.started = !!raw.started && games.length > 0;
+    s.current = Math.min(Math.max(0, Math.floor(Number(raw.current) || 0)), Math.max(0, games.length - 1));
+    s.final = !!raw.final && s.started;
+    if (!s.started && !s.players.length && !s.external.length) s.players = [newPlayer(), newPlayer(), newPlayer()];
+    return s;
+  }
+
+  var state = loadState() || defaultState();
+
+  function loadState() {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return null; }
+    if (!raw) return null;
+    try { return normalize(JSON.parse(raw)); } catch (e) { return null; }
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  // ---------------------------------------------------------------- .siq
+
+  function inflateRaw(u8) {
+    if (typeof DecompressionStream === 'undefined') {
+      return Promise.reject(new Error('браузер не умеет распаковывать ZIP'));
+    }
+    var ds;
+    try { ds = new DecompressionStream('deflate-raw'); }
+    catch (e) { return Promise.reject(new Error('браузер не поддерживает deflate-raw')); }
+    return new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer().then(function (ab) { return new Uint8Array(ab); });
+  }
+
+  function readZipEntry(buf, wanted) {
+    var dv = new DataView(buf), u8 = new Uint8Array(buf), len = buf.byteLength;
+    if (len < 22) throw new Error('файл слишком маленький для ZIP');
+    var minPos = Math.max(0, len - 22 - 65535), eocd = -1, i;
+    for (i = len - 22; i >= minPos; i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('файл не похож на ZIP-архив (.siq)');
+    var total = dv.getUint16(eocd + 10, true);
+    var cdSize = dv.getUint32(eocd + 12, true);
+    var cdOffset = dv.getUint32(eocd + 16, true);
+    if (total === 0xFFFF || cdSize === 0xFFFFFFFF || cdOffset === 0xFFFFFFFF) {
+      var loc = eocd - 20;
+      if (loc >= 0 && dv.getUint32(loc, true) === 0x07064b50) {
+        var z64 = Number(dv.getBigUint64(loc + 8, true));
+        if (z64 >= 0 && z64 + 56 <= len && dv.getUint32(z64, true) === 0x06064b50) {
+          total = Number(dv.getBigUint64(z64 + 32, true));
+          cdSize = Number(dv.getBigUint64(z64 + 40, true));
+          cdOffset = Number(dv.getBigUint64(z64 + 48, true));
+        }
+      }
+    }
+    if (cdOffset > len) throw new Error('повреждённый ZIP-архив');
+    var dec = new TextDecoder('utf-8'), pos = cdOffset, best = null, n;
+    for (n = 0; n < total; n++) {
+      if (pos + 46 > len || dv.getUint32(pos, true) !== 0x02014b50) throw new Error('повреждённый ZIP-архив');
+      var method = dv.getUint16(pos + 10, true);
+      var compSize = dv.getUint32(pos + 20, true);
+      var uncompSize = dv.getUint32(pos + 24, true);
+      var nameLen = dv.getUint16(pos + 28, true);
+      var extraLen = dv.getUint16(pos + 30, true);
+      var commentLen = dv.getUint16(pos + 32, true);
+      var localOff = dv.getUint32(pos + 42, true);
+      var name = dec.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
+      if (compSize === 0xFFFFFFFF || uncompSize === 0xFFFFFFFF || localOff === 0xFFFFFFFF) {
+        var ep = pos + 46 + nameLen, eEnd = ep + extraLen;
+        while (ep + 4 <= eEnd && ep + 4 <= len) {
+          var fid = dv.getUint16(ep, true), fsz = dv.getUint16(ep + 2, true);
+          if (fid === 0x0001) {
+            var q = ep + 4;
+            if (uncompSize === 0xFFFFFFFF) { uncompSize = Number(dv.getBigUint64(q, true)); q += 8; }
+            if (compSize === 0xFFFFFFFF) { compSize = Number(dv.getBigUint64(q, true)); q += 8; }
+            if (localOff === 0xFFFFFFFF) { localOff = Number(dv.getBigUint64(q, true)); q += 8; }
+            break;
+          }
+          ep += 4 + fsz;
+        }
+      }
+      if (name.split('/').pop().toLowerCase() === wanted && (!best || name.length < best.name.length)) {
+        best = { method: method, compSize: compSize, localOff: localOff };
+      }
+      pos += 46 + nameLen + extraLen + commentLen;
+    }
+    if (!best) throw new Error('в архиве нет content.xml — это не пак SIQ');
+    var lo = best.localOff;
+    if (lo < 0 || lo + 30 > len || dv.getUint32(lo, true) !== 0x04034b50) throw new Error('повреждённый ZIP-архив');
+    var dataStart = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+    if (dataStart + best.compSize > len) throw new Error('повреждённый ZIP-архив');
+    var data = u8.subarray(dataStart, dataStart + best.compSize);
+    function decode(bytes) {
+      var text = new TextDecoder('utf-8').decode(bytes);
+      return text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
+    }
+    if (best.method === 0) return Promise.resolve(decode(data));
+    if (best.method === 8) return inflateRaw(data).then(decode);
+    return Promise.reject(new Error('неизвестный метод сжатия content.xml'));
+  }
+
+  function analyzePackXml(xmlText) {
+    var doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+    if (!doc || !doc.documentElement || doc.getElementsByTagName('parsererror').length) {
+      throw new Error('content.xml повреждён и не читается как XML');
+    }
+    var root = doc.documentElement;
+    if (root.localName !== 'package') throw new Error('неожиданный формат content.xml');
+    function tags(el, name) { return Array.prototype.slice.call(el.getElementsByTagNameNS('*', name)); }
+    var rounds = tags(root, 'round');
+    if (!rounds.length) throw new Error('в content.xml нет раундов');
+    var max = 0, questions = 0, themes = 0;
+    rounds.forEach(function (r) {
+      var ts = tags(r, 'theme');
+      themes += ts.length;
+      ts.forEach(function (t) {
+        tags(t, 'question').forEach(function (q) {
+          questions++;
+          var price = parseInt(q.getAttribute('price'), 10);
+          if (!isFinite(price) || price < 0) price = 0;
+          if ((q.getAttribute('type') || '').indexOf('secret') === 0) {
+            tags(q, 'numberSet').forEach(function (ns) {
+              var mx = parseInt(ns.getAttribute('maximum'), 10);
+              var mn = parseInt(ns.getAttribute('minimum'), 10);
+              var v = isFinite(mx) ? mx : (isFinite(mn) ? mn : 0);
+              if (isFinite(v) && v > price) price = v;
+            });
+          }
+          max += price;
+        });
+      });
+    });
+    if (max <= 0) throw new Error('в паке нет вопросов с ненулевой ценой');
+    return {
+      fileName: '',
+      packName: root.getAttribute('name') || '',
+      maxPoints: max,
+      rounds: rounds.length,
+      themes: themes,
+      questions: questions
+    };
+  }
+
+  function readPack(file) {
+    return file.arrayBuffer().then(function (buf) {
+      return readZipEntry(buf, 'content.xml');
+    }).then(function (xml) {
+      var pack = analyzePackXml(xml);
+      pack.fileName = file.name;
+      return pack;
+    });
+  }
+
+  function onPackChosen(input, apply) {
+    var file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    readPack(file).then(function (pack) {
+      if (apply(pack) === false) return;
+      save();
+      render();
+    }).catch(function (err) {
+      alert('Не удалось прочитать пак «' + file.name + '»: ' + err.message);
+    });
+  }
+
+  // ---------------------------------------------------------------- рендер
+
+  function packTitle(pack) {
+    return pack.packName || (pack.fileName ? pack.fileName.replace(/\.siq$/i, '') : '') || 'пак';
+  }
+
+  function packCellHtml(pack, attr, id) {
+    var text = pack ? esc(packTitle(pack)) + ' · ' + esc(fmt(pack.maxPoints)) : 'Прикрепить пак .siq';
+    var title = pack
+      ? ' title="раундов: ' + pack.rounds + ', тем: ' + pack.themes + ', вопросов: ' + pack.questions + ', максимум: ' + fmt(pack.maxPoints) + '. Нажмите, чтобы заменить пак"'
+      : '';
+    return '<label class="btn pack-btn"' + title + '>' + text +
+      '<input type="file" accept=".siq,.zip" ' + attr + '="' + esc(id) + '" hidden></label>';
+  }
+
+  function delBtn(attr, id) {
+    return '<button type="button" class="icon-btn" ' + attr + '="' + esc(id) + '" title="Удалить"><span class="material-symbols-outlined">delete</span></button>';
+  }
+
+  function render() {
+    var t = $('#title');
+    if (document.activeElement !== t) t.value = state.name;
+    document.title = state.name || 'свояк турнир';
+    var started = state.started && gamesList().length > 0;
+    $('#export').style.display = started ? '' : 'none';
+    $('#import-label').style.display = started ? '' : 'none';
+    if (started) {
+      if (state.final) renderResults();
+      else renderTournament();
+    } else renderSetup();
+  }
+
+  function renderResults() {
+    $('#app').innerHTML = '<h2>турнирная таблица</h2><div id="standings"></div>';
+    renderStandings();
+  }
+
+  function renderSetup() {
+    var rows = state.players.map(function (p) {
+      var has = !!p.pack;
+      return '<tr>' +
+        '<td class="ic"><span class="material-symbols-outlined trophy ' + (has ? 'on' : 'off') + '" title="' + (has ? 'турнирный участник' : 'свободный участник') + '">' + (has ? 'trophy' : 'horizontal_rule') + '</span></td>' +
+        '<td><input class="name" data-name="' + esc(p.id) + '" value="' + esc(p.name) + '" placeholder="имя" autocomplete="off"></td>' +
+        '<td>' + packCellHtml(p.pack, 'data-pack-player', p.id) + '</td>' +
+        '<td class="ic">' + delBtn('data-del-player', p.id) + '</td>' +
+        '</tr>';
+    }).join('');
+    var extRows = state.external.map(function (e) {
+      return '<tr>' +
+        '<td class="ic"></td>' +
+        '<td class="muted">внешний пак</td>' +
+        '<td>' + packCellHtml(e.pack, 'data-pack-ext', e.id) + '</td>' +
+        '<td class="ic">' + delBtn('data-del-ext', e.id) + '</td>' +
+        '</tr>';
+    }).join('');
+    $('#app').innerHTML =
+      '<h2>участники</h2>' +
+      '<table class="data"><thead><tr><th class="ic"></th><th>Имя</th><th>Пак</th><th class="ic"></th></tr></thead>' +
+      '<tbody>' + rows + extRows + '</tbody></table>' +
+      '<button type="button" id="add-player">Добавить участника</button>' +
+      '<div class="ext-add"><label class="btn">Добавить внешний пак .siq<input type="file" id="add-external" accept=".siq,.zip" hidden></label>' +
+      '<span class="muted">Пак от не участника: ведущего нет, играть могут все.</span></div>' +
+      '<hr>' +
+      '<button type="button" id="start">Начать турнир</button>';
+  }
+
+  function renderTournament() {
+    var games = gamesList();
+    var idx = Math.min(state.current, games.length - 1);
+    state.current = idx;
+    var g = games[idx];
+    var res = state.results[g.key] || {};
+    var rows = state.players.filter(function (p) { return p.id !== g.hostId; }).map(function (p) {
+      var raw = res[p.id];
+      var pts = raw === undefined ? '<span class="muted">—</span>' : esc(String(toPts(raw, g.pack.maxPoints)));
+      return '<tr>' +
+        '<td>' + esc(p.name) + '</td>' +
+        '<td><input class="score" inputmode="decimal" placeholder="0" data-score="' + esc(g.key) + '" data-player="' + esc(p.id) + '" value="' + (raw === undefined ? '' : esc(String(raw))) + '"></td>' +
+        '<td class="pts' + (p.pack ? '' : ' muted') + '" data-pts="' + esc(p.id) + '">' + pts + '</td>' +
+        '</tr>';
+    }).join('');
+    var head = '“' + esc(packTitle(g.pack)) + '” <span class="wh">' +
+      (g.hostId ? 'ведущий — ' + esc(g.hostName) : 'ведущий — нет') + '</span>';
+    $('#app').innerHTML =
+      '<h2 class="game-head"><span class="gtitle">' + head + '</span><span class="gnum">' + (idx + 1) + '/' + games.length + '</span></h2>' +
+      '<table class="results"><thead><tr><th>Участник</th><th>Набранные очки</th><th>Турнирные баллы</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="nav"><button type="button" id="prev">Предыдущая игра</button>' +
+      '<button type="button" id="next" disabled>Следующая игра</button></div>' +
+      '<h2 class="gap">турнирная таблица</h2>' +
+      '<div id="standings"></div>';
+    updateNext();
+    renderStandings();
+  }
+
+  function isGameFilled(g) {
+    var res = state.results[g.key] || {};
+    for (var i = 0; i < state.players.length; i++) {
+      var p = state.players[i];
+      if (p.id === g.hostId) continue;
+      if (res[p.id] === undefined) return false;
+    }
+    return true;
+  }
+
+  function updateNext() {
+    var btn = $('#next');
+    if (!btn) return;
+    var prev = $('#prev');
+    if (prev) prev.disabled = state.current === 0;
+    var games = gamesList();
+    var last = state.current === games.length - 1;
+    var filled = isGameFilled(games[state.current]);
+    btn.disabled = !filled;
+    btn.textContent = last ? 'К результатам' : 'Следующая игра';
+  }
+
+  function renderStandings() {
+    var el = $('#standings');
+    if (!el) return;
+    var games = gamesList();
+    var parts = state.players.filter(function (p) { return p.pack; });
+    var free = state.players.filter(function (p) { return !p.pack; });
+
+    function calc(list) {
+      return list.map(function (p) {
+        var total = 0, played = 0;
+        var cells = games.map(function (g) {
+          if (g.hostId === p.id) return { kind: 'host', text: 'ведущий' };
+          var raw = (state.results[g.key] || {})[p.id];
+          if (raw === undefined) return { kind: 'none', text: '—' };
+          var pts = toPts(raw, g.pack.maxPoints);
+          total += pts; played++;
+          return { kind: 'pts', text: String(pts) };
+        });
+        return { p: p, cells: cells, total: total, played: played };
+      });
+    }
+
+    var showTotal = !!state.final;
+
+    function rowHtml(r, place, gray) {
+      var cells = r.cells.map(function (c, i) {
+        var cls = c.kind === 'pts' ? 'pts' : 'muted';
+        if (gray) cls += ' muted';
+        if (!showTotal && i === state.current) cls += ' curcol';
+        return '<td class="' + cls + '">' + esc(c.text) + '</td>';
+      }).join('');
+      var placeCell = '';
+      if (place !== null) {
+        var medal = place === 1 || place === 2 || place === 3;
+        var pcls = medal ? 'pts medal place' + place : 'pts muted';
+        placeCell = '<td class="' + pcls + '">' + place + (medal ? '<sup class="ord">-е</sup>' : '') + '</td>';
+      }
+      return '<tr>' + placeCell +
+        '<td' + (gray ? ' class="muted"' : '') + '>' + esc(r.p.name) + '</td>' + cells +
+        '<td class="pts' + (gray ? ' muted' : '') + (showTotal ? ' curcol' : '') + '">' + r.total + '</td></tr>';
+    }
+
+    var head = games.map(function (g, i) {
+      return '<th' + (!showTotal && i === state.current ? ' class="curcol"' : '') + '>' + esc(packTitle(g.pack)) + '</th>';
+    }).join('');
+    var totalHead = '<th' + (showTotal ? ' class="curcol"' : '') + '>Итого</th>';
+    var html = '';
+
+    var trows = calc(parts);
+    if (trows.length) {
+      var anyPlayed = trows.some(function (r) { return r.played > 0; });
+      trows.sort(function (a, b) { return (b.total - a.total) || a.p.name.localeCompare(b.p.name, 'ru'); });
+      var lastTotal = null, lastPlace = 0;
+      var tbody = trows.map(function (r, i) {
+        var place = '—';
+        if (anyPlayed) {
+          if (lastTotal !== null && r.total === lastTotal) place = lastPlace;
+          else { place = i + 1; lastPlace = place; lastTotal = r.total; }
+        }
+        return rowHtml(r, place);
+      }).join('');
+      html += '<table class="standings"><thead><tr><th></th><th>Участник</th>' + head +
+        totalHead + '</tr></thead><tbody>' + tbody + '</tbody></table>';
+    } else {
+      html += '<p class="muted">нет участников с паками</p>';
+    }
+
+    if (free.length) {
+      var frows = calc(free);
+      frows.sort(function (a, b) { return (b.total - a.total) || a.p.name.localeCompare(b.p.name, 'ru'); });
+      var fbody = frows.map(function (r) { return rowHtml(r, null, true); }).join('');
+      html += '<p class="sep">***</p><table class="standings"><tbody>' + fbody + '</tbody></table>';
+    }
+
+    el.innerHTML = html;
+  }
+
+  // ---------------------------------------------------------------- действия
+
+  function getPlayer(id) {
+    for (var i = 0; i < state.players.length; i++) if (state.players[i].id === id) return state.players[i];
+    return null;
+  }
+
+  function startTournament() {
+    for (var i = 0; i < state.players.length; i++) {
+      var p = state.players[i];
+      p.name = p.name.trim();
+      if (!p.name) {
+        alert('Укажите имя участника');
+        var inp = document.querySelector('[data-name="' + p.id + '"]');
+        if (inp) inp.focus();
+        return;
+      }
+    }
+    if (!gamesList().length) { alert('Прикрепите хотя бы один пак'); return; }
+    state.started = true;
+    state.current = 0;
+    save();
+    render();
+  }
+
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+
+    if (t.matches('[data-name]')) {
+      var p = getPlayer(t.dataset.name);
+      if (p) { p.name = t.value; save(); }
+      return;
+    }
+
+    if (t.id === 'title') {
+      state.name = t.value;
+      document.title = state.name || 'свояк турнир';
+      save();
+      return;
+    }
+
+    if (t.matches('[data-score]')) {
+      var key = t.dataset.score, pid = t.dataset.player;
+      var v = t.value.trim();
+      var cell = t.closest('tr').querySelector('[data-pts]');
+      var res = state.results[key] || (state.results[key] = {});
+      if (v === '') {
+        delete res[pid];
+        t.classList.remove('invalid');
+        cell.innerHTML = '<span class="muted">—</span>';
+      } else {
+        var n = parseNum(v);
+        if (n == null) {
+          t.classList.add('invalid');
+          cell.innerHTML = '<span class="muted">—</span>';
+        } else {
+          res[pid] = n;
+          t.classList.remove('invalid');
+          var g = gamesList().filter(function (x) { return x.key === key; })[0];
+          cell.textContent = g ? String(toPts(n, g.pack.maxPoints)) : '—';
+        }
+      }
+      if (!Object.keys(res).length) delete state.results[key];
+      save();
+      updateNext();
+      renderStandings();
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+
+    if (t.matches('[data-pack-player]')) {
+      onPackChosen(t, function (pack) {
+        var p = getPlayer(t.dataset.packPlayer);
+        if (!p) return false;
+        p.pack = pack;
+      });
+      return;
+    }
+
+    if (t.matches('[data-pack-ext]')) {
+      onPackChosen(t, function (pack) {
+        var ext = state.external.filter(function (x) { return x.id === t.dataset.packExt; })[0];
+        if (!ext) return false;
+        ext.pack = pack;
+      });
+      return;
+    }
+
+    if (t.id === 'add-external') {
+      onPackChosen(t, function (pack) {
+        state.external.push({ id: uid(), pack: pack });
+      });
+      return;
+    }
+
+    if (t.matches('[data-score]')) {
+      var res = state.results[t.dataset.score] || {};
+      var raw = res[t.dataset.player];
+      t.value = raw === undefined ? '' : String(raw);
+      t.classList.remove('invalid');
+      return;
+    }
+
+    if (t.id === 'import') {
+      var fi = t.files && t.files[0];
+      t.value = '';
+      if (!fi) return;
+      fi.text().then(function (text) {
+        var data = normalize(JSON.parse(text));
+        if ((state.players.length || state.external.length) && !confirm('Заменить текущие данные турнира данными из файла?')) return;
+        state = data;
+        save();
+        render();
+      }).catch(function (err) {
+        alert('Не удалось прочитать JSON: ' + err.message);
+      });
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+
+    if (btn.id === 'add-player') {
+      var p = newPlayer();
+      state.players.push(p);
+      save();
+      render();
+      var inp = document.querySelector('[data-name="' + p.id + '"]');
+      if (inp) inp.focus();
+      return;
+    }
+
+    if (btn.dataset.delPlayer) {
+      var id = btn.dataset.delPlayer;
+      state.players = state.players.filter(function (p) { return p.id !== id; });
+      delete state.results[id];
+      Object.keys(state.results).forEach(function (k) { delete state.results[k][id]; });
+      save();
+      render();
+      return;
+    }
+
+    if (btn.dataset.delExt) {
+      var eid = btn.dataset.delExt;
+      state.external = state.external.filter(function (x) { return x.id !== eid; });
+      delete state.results[eid];
+      save();
+      render();
+      return;
+    }
+
+    if (btn.id === 'start') { startTournament(); return; }
+
+    if (btn.id === 'prev') {
+      if (state.current > 0) {
+        state.current--;
+        save();
+        render();
+        window.scrollTo(0, 0);
+      }
+      return;
+    }
+
+    if (btn.id === 'next') {
+      var games = gamesList();
+      if (state.current < games.length - 1) {
+        state.current++;
+        save();
+        render();
+        window.scrollTo(0, 0);
+      } else if (isGameFilled(games[state.current])) {
+        state.final = true;
+        save();
+        render();
+        window.scrollTo(0, 0);
+      }
+    }
+  });
+
+  $('#export').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'svoyak-tournament-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  $('#reset').addEventListener('click', function () {
+    if (!confirm('Сбросить все данные турнира?')) return;
+    state = defaultState();
+    save();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
